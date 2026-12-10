@@ -20,14 +20,16 @@ venv/
 .ipynb_checkpoints/
 *.ipynb_checkpoints
 
-# Data — large external CSVs only (demo_imdb.csv is small and committed)
-data/raw/IMDB_Dataset.csv
+# Dataset — downloaded separately
+data/raw/imdb_dataset.csv
 data/raw/*.zip
 data/processed/
 
-# Models are intentionally committed so the project works out of the box.
-# Uncomment the line below only if models exceed 50 MB (use Git LFS instead).
-# models/*.pkl
+# Models are intentionally committed
+# Keep trained model pipelines in the repository.
+
+# Generated outputs
+# Current evaluation artifacts are intentionally committed.
 
 # OS
 .DS_Store
@@ -37,9 +39,3 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
-
-# Generated outputs (regenerated on every run)
-outputs/plots/*.png
-outputs/reports/*.txt
-
-models/*.pkl

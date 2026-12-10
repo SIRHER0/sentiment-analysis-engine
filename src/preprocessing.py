@@ -2,86 +2,101 @@
 Text Preprocessing Module
 -------------------------
 
-Provides utilities for cleaning movie reviews before feature extraction.
+Provides consistent text cleaning for sentiment analysis.
+
+The same preprocessing function is used during training
+and prediction to prevent data inconsistencies.
 """
 
+import html
 import re
 import string
 
-import nltk
-from nltk.corpus import stopwords
-from nltk.stem import WordNetLemmatizer
 
-from src.utils import setup_logger
-
-logger = setup_logger(__name__)
-
-# Download resources (only first time)
-nltk.download("punkt", quiet=True)
-nltk.download("stopwords", quiet=True)
-nltk.download("wordnet", quiet=True)
-
-STOPWORDS = set(stopwords.words("english"))
-STOPWORDS.discard("not")
-STOPWORDS.discard("no")
-STOPWORDS.discard("nor")
-LEMMATIZER = WordNetLemmatizer()
+# Common negative contractions
+NEGATION_CONTRACTIONS = {
+    "can't": "can not",
+    "cannot": "can not",
+    "couldn't": "could not",
+    "didn't": "did not",
+    "doesn't": "does not",
+    "don't": "do not",
+    "hadn't": "had not",
+    "hasn't": "has not",
+    "haven't": "have not",
+    "isn't": "is not",
+    "mustn't": "must not",
+    "needn't": "need not",
+    "shouldn't": "should not",
+    "wasn't": "was not",
+    "weren't": "were not",
+    "won't": "will not",
+    "wouldn't": "would not",
+    "shan't": "shall not",
+}
 
 
 def preprocess_text(text: str) -> str:
     """
-    Clean a movie review.
+    Clean a movie review before feature extraction.
 
     Parameters
     ----------
     text : str
+        Original movie review.
 
     Returns
     -------
     str
-        Clean review.
+        Normalized review text.
     """
 
     if not isinstance(text, str):
         return ""
 
-    # Lowercase
+    # 1. Convert HTML entities into normal characters
+    text = html.unescape(text)
+
+    # 2. Convert text to lowercase
     text = text.lower()
 
-    # Remove HTML
-    text = re.sub(r"<.*?>", " ", text)
+    # 3. Remove HTML tags
+    text = re.sub(r"<[^>]+>", " ", text)
 
-    # Remove URLs
-    text = re.sub(r"http\\S+|www\\S+", " ", text)
-
-    # Remove punctuation
-    text = text.translate(
-        str.maketrans("", "", string.punctuation)
+    # 4. Remove URLs
+    text = re.sub(
+        r"https?://\S+|www\.\S+",
+        " ",
+        text
     )
 
-    # Remove numbers
+    # 5. Expand common negative contractions
+    for contraction, expanded in NEGATION_CONTRACTIONS.items():
+        text = re.sub(
+            re.escape(contraction),
+            expanded,
+            text
+        )
+
+    # 6. Handle remaining n't contractions
+    text = re.sub(
+        r"\b(\w+)n't\b",
+        r"\1 not",
+        text
+    )
+
+    # 7. Replace punctuation with spaces
+    text = text.translate(
+        str.maketrans(
+            string.punctuation,
+            " " * len(string.punctuation)
+        )
+    )
+
+    # 8. Remove numbers
     text = re.sub(r"\d+", " ", text)
 
-    # Tokenize
-    tokens = nltk.word_tokenize(text)
-    processed=[]
-    negate=False
-    for token in tokens:
-        if token in ["not", "no", "nor"]:
-            negate=True
-            processed.append(token)
-            continue
-        elif negate:
-            processed.append("not_"+token)
-            negate=False
-        else:
-            processed.append(token)
+    # 9. Normalize whitespace
+    text = re.sub(r"\s+", " ", text).strip()
 
-    # Stopword removal + Lemmatization
-    tokens = [
-        word
-        for word in processed
-        if word not in STOPWORDS and len(word) > 1
-    ]
-
-    return " ".join(tokens)
+    return text

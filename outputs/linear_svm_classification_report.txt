@@ -1,8 +1,10 @@
+Model: linear_svm
+
               precision    recall  f1-score   support
 
-    negative       0.90      0.90      0.90      4940
-    positive       0.90      0.90      0.90      4977
+    negative       0.92      0.91      0.91      4939
+    positive       0.91      0.92      0.92      4977
 
-    accuracy                           0.90      9917
-   macro avg       0.90      0.90      0.90      9917
-weighted avg       0.90      0.90      0.90      9917
+    accuracy                           0.91      9916
+   macro avg       0.91      0.91      0.91      9916
+weighted avg       0.91      0.91      0.91      9916

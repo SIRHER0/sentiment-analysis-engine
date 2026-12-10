@@ -1,8 +1,10 @@
+Model: naive_bayes
+
               precision    recall  f1-score   support
 
-    negative       0.89      0.87      0.88      4940
-    positive       0.87      0.89      0.88      4977
+    negative       0.89      0.88      0.89      4939
+    positive       0.88      0.90      0.89      4977
 
-    accuracy                           0.88      9917
-   macro avg       0.88      0.88      0.88      9917
-weighted avg       0.88      0.88      0.88      9917
+    accuracy                           0.89      9916
+   macro avg       0.89      0.89      0.89      9916
+weighted avg       0.89      0.89      0.89      9916

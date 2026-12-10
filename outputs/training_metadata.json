@@ -1,0 +1,36 @@
+{
+    "dataset": "data/raw/imdb_dataset.csv",
+    "total_samples": 49576,
+    "training_samples": 39660,
+    "testing_samples": 9916,
+    "test_size": 0.2,
+    "random_state": 42,
+    "cross_validation_folds": 3,
+    "scoring_metric": "f1_macro",
+    "models": {
+        "logistic_regression": {
+            "accuracy": 0.9145824929407019,
+            "precision": 0.907780410742496,
+            "recall": 0.9236487844082781,
+            "f1": 0.9156458520067723,
+            "macro_f1": 0.9145689172198094,
+            "cv_macro_f1": 0.9080559732236152
+        },
+        "naive_bayes": {
+            "accuracy": 0.8878580072609923,
+            "precision": 0.8810885426937488,
+            "recall": 0.8977295559574041,
+            "f1": 0.8893312101910829,
+            "macro_f1": 0.8878381316695398,
+            "cv_macro_f1": 0.8833741315429823
+        },
+        "linear_svm": {
+            "accuracy": 0.914179104477612,
+            "precision": 0.9094878920206431,
+            "recall": 0.9206349206349206,
+            "f1": 0.9150274588117824,
+            "macro_f1": 0.9141705492082748,
+            "cv_macro_f1": 0.9092942523443314
+        }
+    }
+}

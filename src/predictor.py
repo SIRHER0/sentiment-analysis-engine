@@ -1,4 +1,3 @@
-from pathlib import Path
 import joblib
 
 from src.config import MODELS_DIR
@@ -11,13 +10,18 @@ MODEL_NAMES = {
     "linear_svm": "Linear SVM",
 }
 
+VALID_LABELS = {"negative", "positive"}
+
 
 class SentimentPredictor:
 
     def __init__(self, model_name="logistic_regression"):
 
         if model_name not in MODEL_NAMES:
-            raise ValueError(f"Unsupported model: {model_name}")
+            raise ValueError(
+                f"Unsupported model: {model_name}. "
+                f"Available models: {list(MODEL_NAMES)}"
+            )
 
         self.model_name = model_name
 
@@ -30,39 +34,62 @@ class SentimentPredictor:
 
         self.pipeline = joblib.load(model_path)
 
+        if not hasattr(self.pipeline, "predict"):
+            raise TypeError(
+                f"Loaded model does not support prediction: {model_path}"
+            )
+
+        if not hasattr(self.pipeline, "predict_proba"):
+            raise TypeError(
+                f"Model does not support probability estimation: {model_path}"
+            )
+
     def predict(self, review: str):
-        raw_review = review
+
+        if not isinstance(review, str):
+            raise TypeError("Review must be a string.")
 
         review = preprocess_text(review)
 
-        prediction = self.pipeline.predict([review])[0]
-
-        result = {
-            "model": MODEL_NAMES[self.model_name],
-            "prediction": prediction.capitalize(),
-        }
-
-        if hasattr(self.pipeline, "predict_proba"):
-            probabilities = self.pipeline.predict_proba([review])[0]
-            class_probabilities = {
-                cls.lower(): float(prob)
-                for cls, prob in zip(self.pipeline.classes_, probabilities)
-            }
-
-            result["confidence"] = round(
-                max(class_probabilities.values()) * 100,
-                2,
+        if not review:
+            raise ValueError(
+                "Review cannot be empty after preprocessing."
             )
 
-            result["probabilities"] = {
-                "Negative": round(class_probabilities.get("negative", 0.0) * 100, 2),
-                "Positive": round(class_probabilities.get("positive", 0.0) * 100, 2),
-            }
-        else:
-            result["confidence"] = 100.0
-            result["probabilities"] = {
-                "Positive": 100.0 if prediction.lower() == "positive" else 0.0,
-                "Negative": 100.0 if prediction.lower() == "negative" else 0.0,
-            }
+        prediction = self.pipeline.predict([review])[0]
+        prediction = str(prediction).lower()
 
-        return result
+        if prediction not in VALID_LABELS:
+            raise ValueError(
+                f"Unexpected prediction label: {prediction}"
+            )
+
+        probabilities = self.pipeline.predict_proba([review])[0]
+
+        class_probabilities = {
+            str(label).lower(): float(probability)
+            for label, probability in zip(
+                self.pipeline.classes_,
+                probabilities,
+            )
+        }
+
+        if set(class_probabilities) != VALID_LABELS:
+            raise ValueError(
+                "Model returned an unexpected set of classes."
+            )
+
+        negative_probability = class_probabilities["negative"]
+        positive_probability = class_probabilities["positive"]
+
+        confidence = class_probabilities[prediction] * 100
+
+        return {
+            "model": MODEL_NAMES[self.model_name],
+            "prediction": prediction.capitalize(),
+            "confidence": round(confidence, 2),
+            "probabilities": {
+                "Negative": round(negative_probability * 100, 2),
+                "Positive": round(positive_probability * 100, 2),
+            },
+        }

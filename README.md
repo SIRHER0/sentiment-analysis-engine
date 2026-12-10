@@ -1,323 +1,544 @@
-<h1 align="center">🎬 Sentiment Analysis Engine</h1>
+# 🎬 Sentiment Analysis Engine
 
-End-to-End NLP & Machine Learning · IMDB Movie Reviews · Production-Ready
+### End-to-End NLP & Machine Learning Project
 
-**Binary sentiment classifier** built on the IMDB Movie Reviews dataset. Ships with a trained Logistic Regression, Naive Bayes, and Linear SVM — plus a Streamlit web app, a FastAPI backend, and a Jupyter notebook walkthrough.
+A binary sentiment analysis system that classifies IMDB movie reviews as **Positive** or **Negative** using three classical machine learning algorithms and an interactive Streamlit web application.
+
+The project demonstrates a complete machine learning workflow, including dataset validation, text preprocessing, TF-IDF feature extraction, model training, hyperparameter tuning, evaluation, and interactive predictions.
 
 ---
 
 ## 📌 Table of Contents
 
-- [Overview](#-overview)
-- [Key Features](#-key-features)
-- [Live Demo Walkthrough](#-live-demo-walkthrough)
-- [Pipeline Architecture](#-pipeline-architecture)
-- [Dataset](#-dataset)
-- [NLP Preprocessing](#-nlp-preprocessing)
-- [Feature Engineering](#-feature-engineering)
-- [Model Training](#-model-training)
-- [Results](#-results)
-- [Project Structure](#-project-structure)
-- [Installation & Usage](#-installation--usage)
-- [REST API](#-rest-api)
-- [Tech Stack](#-tech-stack)
-- [Future Improvements](#-future-improvements)
-- [Author](#-author)
+1. [Overview](#-overview)
+2. [Key Features](#-key-features)
+3. [System Architecture](#-system-architecture)
+4. [Dataset](#-dataset)
+5. [Text Preprocessing](#-text-preprocessing)
+6. [Feature Extraction](#-feature-extraction-tf-idf)
+7. [Model Training](#-model-training)
+8. [Evaluation Results](#-evaluation-results)
+9. [Project Structure](#-project-structure)
+10. [Installation](#-installation)
+11. [Usage](#-usage)
+12. [Web Application](#-web-application)
+13. [Limitations](#-limitations)
+14. [Future Improvements](#-future-improvements)
+15. [Tech Stack](#-tech-stack)
 
 ---
 
 ## 🧠 Overview
 
-The **Sentiment Analysis Engine** is a complete, end-to-end Natural Language Processing system that classifies movie reviews as **Positive** or **Negative**. It was built to demonstrate the full ML product lifecycle that a real-world NLP system requires — not just a model in a notebook, but a packaged, deployable application:
+The Sentiment Analysis Engine is a Natural Language Processing (NLP) application designed to analyze movie reviews and determine whether their sentiment is positive or negative.
 
-- **Data validation** — schema checks, deduplication, label normalization
-- **Text preprocessing** — a custom NLP cleaning pipeline with negation-aware tokenization
-- **Feature engineering** — TF-IDF vectorization tuned for sparse text data
-- **Model selection** — three classical ML algorithms trained and tuned with cross-validated grid search
-- **Evaluation** — precision/recall/F1, confusion matrices, and side-by-side model comparison
-- **Deployment** — an interactive Streamlit web app, a FastAPI REST service, and a multi-stage Docker build
+The system uses three machine learning models:
 
-This project intentionally uses **classical, interpretable ML** (Logistic Regression, Naive Bayes, Linear SVM) rather than black-box deep learning — proving that with solid feature engineering, traditional methods can reach **~90% accuracy** on real-world sentiment data while staying fast, lightweight, and explainable.
+- Logistic Regression
+- Multinomial Naive Bayes
+- Linear Support Vector Machine (SVM)
+
+Instead of relying on a single classifier, the application allows users to compare predictions and performance across all three models.
+
+The project covers the following stages:
+
+1. Dataset loading and validation.
+2. Text cleaning and normalization.
+3. Duplicate review removal.
+4. TF-IDF feature extraction.
+5. Model training and hyperparameter tuning.
+6. Evaluation on an independent test set.
+7. Single-review and batch predictions through a web interface.
 
 ---
 
 ## ✨ Key Features
 
-- 🔍 **Real-time single review prediction** with confidence scores and class probabilities
-- 📂 **Batch prediction** — upload a CSV of reviews and download predictions in bulk
-- 🤖 **Model comparison** — switch between Logistic Regression, Naive Bayes, and Linear SVM at inference time
-- 📊 **Built-in evaluation dashboard** — accuracy/precision/recall/F1 bar charts generated live from training output
-- 🧮 **Negation-aware preprocessing** — correctly distinguishes "good" from "not good" instead of stripping negation words as stopwords
-- 🎨 **Polished, custom-themed UI** built with Streamlit (dark mode, gradient hero banner, metric cards)
-- 🌐 **REST API** for programmatic / production integration via FastAPI
-- 🐳 **One-command Docker deployment** with a multi-stage build for a lean production image
-- 📈 **Reproducible training pipeline** — `python main.py` regenerates models, reports, and confusion matrices from scratch
+- **Single Review Prediction:** Enter a movie review and receive predictions from all three models.
+- **Confidence Scores:** View the predicted class probability for each model.
+- **Model Comparison:** Compare Logistic Regression, Naive Bayes, and Linear SVM.
+- **Evaluation Dashboard:** Explore model performance using evaluation metrics and charts.
+- **Confusion Matrices:** Examine classification errors for each model.
+- **Batch Prediction:** Upload a CSV file containing multiple reviews and download the prediction results.
+- **Data Validation:** Validate dataset columns, sentiment labels, missing values, and duplicate reviews.
+- **Reproducible Training:** Retrain all models using a consistent training pipeline.
 
 ---
 
-## 🖥️ Live Demo Walkthrough
+## 🏗️ System Architecture
 
-### Prediction Workspace
-A clean dual-pane interface — paste a review on the left, get an instant verdict on the right.
+The project follows an end-to-end machine learning workflow:
 
-![Prediction Workspace](screenshots/prediction_workspace.png)
+**IMDB Dataset → Data Validation → Text Preprocessing → Train/Test Split → TF-IDF Feature Extraction → Model Training & Hyperparameter Tuning →  Model Evaluation → Saved Models → Prediction Engine →              Streamlit Application**
 
-### ✅ Positive Review
+The three classifiers are trained using the same dataset preparation and feature extraction approach.
 
-> *"An outstanding film with brilliant performances, beautiful cinematography, and an unforgettable ending."*
+Each trained model is saved as a complete scikit-learn Pipeline containing:
 
-![Positive Prediction](screenshots/positive_prediction.png)
+- A TF-IDF vectorizer.
+- A trained machine learning classifier.
 
-### ❌ Negative Review
+This ensures that the same feature extraction configuration is applied during both training and prediction.
 
-> *"One of the worst movies I have ever seen. Poor acting, weak screenplay, and disappointing ending."*
+The Streamlit application uses the saved pipelines to provide:
 
-![Negative Prediction](screenshots/negative_prediction.png)
-
-### 🤔 Mixed / Nuanced Review
-
-The model handles genuinely ambiguous sentiment gracefully, returning a low-confidence, near 50/50 split instead of a falsely confident verdict:
-
-> *"The acting was great but the story was boring."*
-
-![Mixed Prediction](screenshots/mixed_prediction.png)
-
----
-
-## 🏗️ Pipeline Architecture
-
-```
-┌──────────────┐    ┌───────────────┐    ┌──────────────┐    ┌─────────────┐    ┌────────────────┐
-│  Raw Review  │ →  │ Preprocessing │ →  │   TF-IDF     │ →  │  ML Model   │ →  │   Prediction    │
-│   (text)     │    │  (clean/lemma)│    │ Vectorizer   │    │ (LR/NB/SVM) │    │ + Confidence    │
-└──────────────┘    └───────────────┘    └──────────────┘    └─────────────┘    └────────────────┘
-                                                                                          │
-                                                                          ┌───────────────┴───────────────┐
-                                                                          │                                │
-                                                                  Streamlit Dashboard               FastAPI REST API
-                                                                  (interactive UI)                  (/predict, /predict/batch)
-```
-
-Each trained model is serialized as a single `scikit-learn` **Pipeline** object (`TfidfVectorizer` + classifier), so the exact same preprocessing and vectorization logic used in training is guaranteed at inference time — eliminating train/serve skew.
+- Single-review predictions.
+- Batch predictions.
+- Model performance comparisons.
+- Evaluation reports and confusion matrices.
 
 ---
 
 ## 📊 Dataset
 
+The project uses the **IMDB Dataset of 50K Movie Reviews**, a binary sentiment classification dataset containing movie reviews labeled as positive or negative.
+
+### Dataset Source
+
+The dataset is publicly available on Kaggle:
+
+[IMDB Dataset of 50K Movie Reviews](https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-reviews)
+
+Download the CSV file and place it at:
+
+`data/raw/imdb_dataset.csv`
+
+### Dataset Information
+
 | Property | Value |
+|---|---:|
+| Dataset | IMDB Movie Reviews |
+| Original reviews | 50,000 |
+| Original columns | `review`, `sentiment` |
+| Original positive reviews | 25,000 |
+| Original negative reviews | 25,000 |
+| Missing required values | 0 |
+| Duplicate normalized reviews removed | 424 |
+| Final dataset size | 49,576 |
+| Final positive reviews | 24,881 |
+| Final negative reviews | 24,695 |
+
+### Dataset Format
+
+The CSV file must contain two columns:
+
+| Column | Description |
 |---|---|
-| Source | IMDB Movie Reviews dataset |
-| Total reviews | 50,000 |
-| Class balance | 25,000 Positive / 25,000 Negative (perfectly balanced) |
-| Avg. review length | ~231 words (~1,309 characters) |
-| Review length range | 4 – 2,470 words |
-| Train / test split | 80% / 20% (stratified, `random_state=42`) |
+| `review` | Movie review text |
+| `sentiment` | Sentiment label: `positive` or `negative` |
 
-Balanced classes mean accuracy is a trustworthy headline metric here — but precision, recall, and F1 are tracked per-class regardless, to catch any asymmetric error patterns.
+### Dataset Preparation
 
----
+The downloaded dataset should be placed at:
 
-## 🧹 NLP Preprocessing
+`data/raw/imdb_dataset.csv`
 
-Implemented in `src/preprocessing.py`, the cleaning pipeline runs every review through:
+Before training, the data loader performs the following operations:
 
-1. **Lowercasing** — normalizes case
-2. **HTML tag stripping** — IMDB reviews contain raw `<br />` tags
-3. **URL removal**
-4. **Punctuation & digit removal**
-5. **Tokenization** (NLTK)
-6. **Negation tagging** — `not`, `no`, and `nor` are preserved (not treated as stopwords) and the following token is prefixed, e.g. *"not good"* → `not good_x`, so the classifier learns negated phrases as distinct signals instead of losing the negation entirely
-7. **Stopword removal** — using NLTK's English stopword list, with negators explicitly excluded from removal
-8. **Lemmatization** — `WordNetLemmatizer` reduces words to their dictionary root form
+- Checks that the required columns exist.
+- Removes rows with missing required values.
+- Normalizes sentiment labels.
+- Rejects unsupported sentiment labels.
+- Applies text preprocessing.
+- Removes empty reviews.
+- Checks for conflicting labels among duplicate normalized reviews.
+- Removes duplicate normalized reviews.
 
-This negation-aware step is a deliberate design choice: naively removing "not" as a stopword (a common beginner mistake in sentiment pipelines) would cause *"not good"* and *"good"* to look identical to the model.
+After cleaning, the final dataset contains **49,576 reviews**.
+
+The original dataset is not included in the repository because of its file size. It must be downloaded separately.
 
 ---
 
-## 🔢 Feature Engineering
+## 🧹 Text Preprocessing
 
-Text is converted into numerical features using **TF-IDF (Term Frequency–Inverse Document Frequency)**, configured in the training pipeline as:
+Implemented in `src/preprocessing.py`.
 
-```python
-TfidfVectorizer(
-    lowercase=True,
-    strip_accents="unicode",
-    max_features=20000,
-    ngram_range=(1, 2),     # unigrams + bigrams
-    min_df=3,                # ignore terms in fewer than 3 documents
-    max_df=0.90,              # ignore terms in over 90% of documents
-    sublinear_tf=True,        # log-scaled term frequency
-)
-```
+The preprocessing function applies the following operations:
 
-Bigrams allow the model to capture short phrases like *"not great"* or *"highly recommend"* that unigrams alone would miss.
+1. **Input Validation:** Non-string values are converted into empty strings.
+2. **HTML Entity Decoding:** Converts encoded HTML characters into readable text.
+3. **Lowercasing:** Converts text to lowercase.
+4. **HTML Tag Removal:** Removes HTML tags commonly found in IMDB reviews.
+5. **URL Removal:** Removes web links.
+6. **Contraction Expansion:** Expands common negation contractions.
+7. **Negation Preservation:** Keeps negation words such as `not`.
+8. **Punctuation Removal:** Replaces punctuation with spaces.
+9. **Digit Removal:** Removes numerical characters.
+10. **Whitespace Normalization:** Removes unnecessary spaces.
+
+### Contraction Examples
+
+| Original | Processed |
+|---|---|
+| `don't` | `do not` |
+| `isn't` | `is not` |
+| `wasn't` | `was not` |
+| `can't` | `can not` |
+
+### Why Preserve Negation?
+
+Negation can completely change the meaning of a review.
+
+For example:
+
+- This movie is good.
+- This movie is not good.
+
+Removing the word `not` could make these two reviews appear much more similar than they actually are.
+
+For this reason, the preprocessing pipeline preserves negation words and expands common negation contractions instead of removing them.
+
+---
+
+## 🔢 Feature Extraction: TF-IDF
+
+Machine learning algorithms require numerical input rather than raw text.
+
+The project uses **TF-IDF (Term Frequency–Inverse Document Frequency)** to transform movie reviews into numerical feature vectors.
+
+The vectorizer is configured with the following parameters:
+
+| Parameter | Value | Purpose |
+|---|---|---|
+| `max_features` | 50,000 | Limits the vocabulary size |
+| `ngram_range` | (1, 2) | Uses unigrams and bigrams |
+| `min_df` | 2 | Ignores terms appearing in fewer than two documents |
+| `max_df` | 0.95 | Ignores terms appearing in more than 95% of documents |
+| `sublinear_tf` | True | Applies logarithmic term-frequency scaling |
+
+### Why Use Bigrams?
+
+Unigrams represent individual words, while bigrams represent two consecutive words.
+
+For example:
+
+- Unigrams: `good`, `movie`
+- Bigrams: `good movie`, `not good`
+
+Bigrams help the models capture short expressions where word order and neighboring words matter.
 
 ---
 
 ## 🤖 Model Training
 
-Three classical ML algorithms are trained and tuned via **5-fold `GridSearchCV`** (in `src/trainer.py`):
+Three machine learning algorithms are trained and evaluated using scikit-learn.
 
-| Model | Algorithm Type | Hyperparameters Tuned |
-|---|---|---|
-| **Logistic Regression** | Linear classifier | `C ∈ {0.1, 1, 10}`, `solver="liblinear"` |
-| **Multinomial Naive Bayes** | Probabilistic classifier | `alpha ∈ {0.1, 0.5, 1.0}` |
-| **Linear SVM** (calibrated) | Max-margin classifier | `C ∈ {0.1, 1, 10}` (via `CalibratedClassifierCV` for probability outputs) |
+### 1. Logistic Regression
 
-Each model is wrapped in a `scikit-learn Pipeline` alongside its TF-IDF vectorizer, trained on the 80% split, and evaluated on the held-out 20% test set (9,917 reviews). Trained pipelines are serialized with `joblib` to `models/`, and reports/confusion matrices are written to `outputs/`.
+A linear classification algorithm that estimates the probability of a review belonging to a sentiment class.
+
+Hyperparameter search:
+
+`C = [0.1, 1.0, 10.0]`
+
+### 2. Multinomial Naive Bayes
+
+A probabilistic classification algorithm commonly used for text classification.
+
+Hyperparameter search:
+
+`alpha = [0.1, 0.5, 1.0]`
+
+### 3. Linear Support Vector Machine (SVM)
+
+A Support Vector Machine that learns a decision boundary separating positive and negative reviews.
+
+The model uses `CalibratedClassifierCV` to obtain probability estimates.
+
+Hyperparameter search:
+
+`C = [0.1, 1.0, 10.0]`
+
+### Training Configuration
+
+| Setting | Value |
+|---|---|
+| Train/test split | 80% / 20% |
+| Random state | 42 |
+| Cross-validation folds | 3 |
+| Hyperparameter tuning | GridSearchCV |
+| Scoring metric | Macro F1 |
+| Parallel jobs | 1 |
+| Training samples | 39,660 |
+| Test samples | 9,916 |
+
+### Preventing Data Leakage
+
+The TF-IDF vectorizer and classifier are placed inside a single scikit-learn Pipeline.
+
+GridSearchCV evaluates the complete Pipeline during cross-validation. This ensures that the vectorizer learns its vocabulary from each training fold rather than using information from its validation fold.
+
+After hyperparameter selection, GridSearchCV refits the best Pipeline on the complete training set.
+
+The selected models are then evaluated on the independent test set.
+
+### Saved Models
+
+The trained models are saved using Joblib:
+
+- `models/logistic_regression.pkl`
+- `models/naive_bayes.pkl`
+- `models/linear_svm.pkl`
+
+Each file contains the complete trained Pipeline, including its TF-IDF vectorizer and classifier.
 
 ---
 
-## 📈 Results
+## 📈 Evaluation Results
 
-| Model | Accuracy | Precision | Recall | F1-Score |
-|---|:---:|:---:|:---:|:---:|
-| **Logistic Regression** | **90.05%** | 90.06% | 90.05% | 90.05% |
-| **Linear SVM** | **90.05%** | 90.05% | 90.05% | 90.05% |
-| Multinomial Naive Bayes | 88.01% | 88.03% | 88.01% | 88.01% |
+All three models are evaluated using the same independent test set containing **9,916 reviews**.
 
-*(Metrics computed on a 9,917-review held-out test set. Full per-class classification reports are in `outputs/`.)*
+### Model Comparison
 
-### In-App Evaluation Dashboard
+| Model | Accuracy | Precision | Recall | F1-Score | Macro F1 | CV Macro F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 91.46% | 90.78% | 92.36% | 91.56% | 91.46% | 90.81% |
+| Naive Bayes | 88.79% | 88.11% | 89.77% | 88.93% | 88.78% | 88.34% |
+| Linear SVM | 91.42% | 90.95% | 92.06% | 91.50% | 91.42% | 90.93% |
 
-The Streamlit app includes a live evaluation dashboard that reads `outputs/model_comparison.csv` and renders accuracy/precision/recall/F1 comparison charts on demand — no need to dig through CSVs manually.
+### Understanding the Results
+
+- **Logistic Regression** achieved the highest test accuracy, recall, F1-score, and Macro F1.
+- **Linear SVM** achieved the highest precision and cross-validation Macro F1.
+- **Naive Bayes** provides a useful probabilistic baseline, although its performance is lower than the other two models.
+
+The performance difference between Logistic Regression and Linear SVM is small.
+
+### Evaluation Metrics
+
+The project reports the following metrics:
+
+- **Accuracy:** The proportion of all predictions that are correct.
+- **Precision:** The proportion of positive predictions that are actually positive.
+- **Recall:** The proportion of actual positive reviews correctly identified.
+- **F1-Score:** The harmonic mean of precision and recall.
+- **Macro F1:** The average F1-score across both sentiment classes, giving each class equal weight.
+- **CV Macro F1:** The average Macro F1 obtained during cross-validation.
+
+**Note:** Precision, Recall, and F1-Score in the comparison table use the positive class as the target class. Macro F1 summarizes performance across both classes.
+
+### Evaluation Artifacts
+
+Training generates the following files:
+
+- `outputs/logistic_regression_classification_report.txt`
+- `outputs/naive_bayes_classification_report.txt`
+- `outputs/linear_svm_classification_report.txt`
+- `outputs/logistic_regression_confusion_matrix.png`
+- `outputs/naive_bayes_confusion_matrix.png`
+- `outputs/linear_svm_confusion_matrix.png`
+- `outputs/model_comparison.csv`
+- `outputs/training_metadata.json`
+
+These artifacts provide detailed information about model performance and are used by the evaluation dashboard.
 
 ---
 
 ## 📂 Project Structure
 
-```
-sentiment-analysis-engine/
-├── app/
-│   ├── streamlit_app.py         # Main interactive dashboard (prediction + batch UI)
-│   ├── evaluation_dashboard.py  # Live model comparison charts
-│   ├── components.py            # Reusable UI components (hero banner, stat cards)
-│   ├── styles.py                # Custom CSS theming
-│   └── api.py                   # FastAPI REST backend
-├── src/
-│   ├── config.py                 # Centralized paths & constants
-│   ├── data_loader.py            # Dataset loading, validation, deduplication
-│   ├── preprocessing.py          # Text cleaning, negation handling, lemmatization
-│   ├── feature_engineering.py    # TF-IDF vectorization
-│   ├── trainer.py                # Training, hyperparameter tuning & evaluation pipeline
-│   ├── evaluation.py             # Metrics & reporting utilities
-│   ├── predictor.py              # Inference wrapper for trained model pipelines
-│   └── utils.py                  # Logging, pickling, timing helpers
-├── data/raw/imdb_dataset.csv     # 50,000-review IMDB dataset
-├── models/                       # Trained pipelines (.pkl) — vectorizer + classifier bundled
-├── outputs/                      # Classification reports, confusion matrices, comparison CSV
-├── notebooks/experimentation.ipynb  # EDA & prototyping notebook
-├── screenshots/                  # App UI screenshots (used in this README)
-├── main.py                       # Entry point — trains all models end-to-end
-├── requirements.txt
-├── Dockerfile                    # Multi-stage build
-└── docker-compose.yml            # Streamlit + API services
-```
+The main project structure is organized as follows:
+
+- `app/`
+  - `streamlit_app.py` — Main Streamlit application.
+  - `evaluation_dashboard.py` — Model evaluation dashboard.
+- `src/`
+  - `config.py` — Project paths and configuration.
+  - `data_loader.py` — Dataset loading and validation.
+  - `preprocessing.py` — Text preprocessing functions.
+  - `feature_engineering.py` — Feature extraction utilities.
+  - `trainer.py` — Model training and hyperparameter tuning.
+  - `evaluation.py` — Model evaluation utilities.
+  - `predictor.py` — Prediction interface for saved models.
+  - `utils.py` — Shared utility functions.
+- `data/`
+  - `raw/` — Downloaded dataset location.
+- `models/` — Saved trained model pipelines.
+- `outputs/` — Evaluation reports, confusion matrices, comparison results, and training metadata.
+- `notebooks/`
+  - `experimentation.ipynb` — Notebook for experimentation.
+- `main.py` — Project entry point.
+- `requirements.txt` — Python dependencies.
+- `README.md` — Project documentation.
 
 ---
 
-## ⚙️ Installation & Usage
+## ⚙️ Installation
 
 ### Prerequisites
-- Python 3.11+
+
+- Python 3.11
 - pip
+- Git
 
-### 1. Clone & install
+### 1. Clone the Repository
 
-```bash
-git clone https://github.com/yoshitagandhi/sentiment-analysis-engine.git
-cd sentiment-analysis-engine
-pip install -r requirements.txt
-```
+`git clone https://github.com/yoshitagandhi/sentiment-analysis-engine.git`
 
-### 2. Train the models
+Navigate into the project directory:
 
-```bash
-python main.py
-```
+`cd sentiment-analysis-engine`
 
-This loads the dataset, preprocesses all 50,000 reviews, trains and tunes all three models with grid search, and writes trained pipelines to `models/` plus evaluation reports to `outputs/`.
+### 2. Create a Virtual Environment
 
-### 3. Launch the dashboard
+`python3.11 -m venv .venv`
 
-```bash
-streamlit run app/streamlit_app.py
-```
+Activate it:
 
-Open `http://localhost:8501` to analyze reviews, run batch predictions on a CSV, and view the evaluation dashboard.
+`source .venv/bin/activate`
 
-### 4. Or run everything with Docker
+### 3. Upgrade pip
 
-```bash
-docker-compose up --build
-```
+`python -m pip install --upgrade pip`
 
-| Service | URL |
-|---|---|
-| Streamlit dashboard | `http://localhost:8501` |
-| FastAPI service | `http://localhost:8000` |
+### 4. Install Dependencies
+
+`python -m pip install -r requirements.txt`
+
+### 5. Prepare the Dataset
+
+Ensure the dataset exists at:
+
+`data/raw/imdb_dataset.csv`
+
+If it is not included in your local project copy, download the IMDB Dataset of 50K Movie Reviews from Kaggle and place the CSV file at that location.
 
 ---
 
-## 🌐 REST API
+## 🚀 Usage
 
-The FastAPI backend (`app/api.py`) exposes a production-style HTTP interface for programmatic access:
+### 1. Train All Models
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/health` | Health check for monitoring / load balancers |
-| `POST` | `/predict` | Single review prediction with confidence + probabilities |
-| `POST` | `/predict/batch` | Batch prediction (up to 500 reviews per request) |
+From the project root directory, run:
 
-**Example request:**
+`python -m src.trainer`
 
-```bash
-curl -X POST http://localhost:8000/predict \
-     -H "Content-Type: application/json" \
-     -d '{"review": "This movie was fantastic!", "model": "logistic_regression"}'
-```
+This command:
 
-> ⚠️ **Note:** the API module currently has a couple of stale internal imports (`src.predict` / `get_logger`) left over from a refactor — they need to be pointed at the existing `src.predictor.SentimentPredictor` and `src.utils.setup_logger` before the API service will run. The endpoint contracts above reflect the intended design.
+1. Loads and validates the dataset.
+2. Preprocesses the reviews.
+3. Removes duplicate normalized reviews.
+4. Splits the data into training and test sets.
+5. Builds TF-IDF and classifier Pipelines.
+6. Tunes model hyperparameters using GridSearchCV.
+7. Evaluates the selected models.
+8. Saves trained Pipelines and evaluation artifacts.
+
+Training all three models takes several minutes depending on the computer.
+
+### 2. Launch the Streamlit Application
+
+Run:
+
+`streamlit run app/streamlit_app.py`
+
+Open the application in your browser:
+
+`http://localhost:8501`
 
 ---
 
-## 🛠️ Tech Stack
+## 🖥️ Web Application
 
-| Category | Tools |
+The Streamlit application contains four main sections.
+
+### 1. Single Review
+
+Enter a movie review and receive predictions from:
+
+- Logistic Regression
+- Naive Bayes
+- Linear SVM
+
+The application displays the predicted sentiment and its confidence score for each model.
+
+### 2. Model Evaluation
+
+Explore the performance of the trained models through:
+
+- Accuracy
+- Precision
+- Recall
+- F1-Score
+- Macro F1
+- Cross-validation Macro F1
+- Model comparison charts
+- Confusion matrices
+
+The dashboard reads the generated evaluation artifacts from the `outputs/` directory.
+
+### 3. Batch Prediction
+
+Upload a CSV file containing a column named `review`.
+
+The application:
+
+- Reads the uploaded CSV.
+- Allows encoding and separator selection.
+- Validates review values.
+- Runs predictions using all three models.
+- Preserves the input rows.
+- Reports skipped or failed rows.
+- Provides a downloadable CSV containing the predictions.
+
+#### Batch Upload Limits
+
+| Setting | Limit |
 |---|---|
-| **Language** | Python 3.11 |
-| **ML / NLP** | scikit-learn, NLTK |
-| **Data Handling** | pandas, NumPy |
-| **Visualization** | Matplotlib, Seaborn, Plotly |
-| **Web App** | Streamlit |
-| **API** | FastAPI, Uvicorn, Pydantic |
-| **Deployment** | Docker, Docker Compose (multi-stage build) |
-| **Experimentation** | Jupyter Notebook |
+| Maximum file size | 10 MB |
+| Maximum number of rows | 5,000 |
+| Required column | `review` |
+
+### 4. Model Information
+
+View information about the three machine learning models used in the project.
+
+---
+
+## ⚠️ Limitations
+
+The current system has several limitations:
+
+1. **Binary Classification:** The models classify reviews as Positive or Negative. There is no Neutral class.
+2. **English Dataset:** The system is trained on English-language movie reviews and is not designed for multilingual sentiment analysis.
+3. **Domain Specificity:** The training dataset contains movie reviews, so performance may differ on reviews from other domains.
+4. **Confidence Interpretation:** Confidence scores are model probability estimates, not guarantees that a prediction is correct.
+5. **Context and Sarcasm:** Classical TF-IDF-based models may struggle with sarcasm, complex context, and subtle language.
+6. **Dataset Dependence:** Prediction quality depends on the quality and representativeness of the training dataset.
 
 ---
 
 ## 🔮 Future Improvements
 
-| Enhancement | Description |
+Potential extensions include:
+
+- Adding a Neutral sentiment class.
+- Comparing classical machine learning models with transformer-based models such as BERT or DistilBERT.
+- Supporting additional languages.
+- Improving sarcasm and contextual sentiment detection.
+- Adding automated unit and integration tests.
+- Deploying the application to a cloud platform.
+- Adding a REST API as a separate, fully tested application component.
+
+---
+
+## 🛠️ Tech Stack
+
+| Category | Technologies |
 |---|---|
-| **Transformer models** | Fine-tune BERT / DistilBERT for higher accuracy on nuanced reviews |
-| **Ensemble methods** | Combine Logistic Regression, SVM, and Naive Bayes via soft voting |
-| **Aspect-based sentiment** | Score sentiment per aspect (acting, plot, visuals) instead of one overall label |
-| **Sarcasm detection** | Handle ironic or sarcastic phrasing that confuses lexical models |
-| **Multilingual support** | Extend beyond English-language reviews |
-| **Cloud deployment** | Ship the FastAPI service to AWS / GCP / Render with CI/CD |
+| Programming Language | Python 3.11 |
+| Machine Learning | scikit-learn |
+| Data Processing | pandas |
+| Feature Extraction | TF-IDF |
+| Model Serialization | Joblib |
+| Visualization | Matplotlib, Seaborn |
+| Web Application | Streamlit |
+| Experimentation | Jupyter Notebook |
 
 ---
 
-## 🙋 Author
+## 👨‍💻 Project
 
-**Yoshita Gandhi**
-B.Tech, Artificial Intelligence & Data Science — Guru Gobind Singh Indraprastha University
+**Sentiment Analysis Engine**
 
-[![GitHub](https://img.shields.io/badge/GitHub-yoshitagandhi-181717?style=flat&logo=github&logoColor=white)](https://github.com/yoshitagandhi)
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
+An end-to-end NLP and machine learning project demonstrating how text data can be processed, transformed into numerical features, classified using multiple algorithms, and presented through an interactive web application.
