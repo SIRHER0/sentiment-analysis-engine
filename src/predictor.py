@@ -44,6 +44,26 @@ class SentimentPredictor:
                 f"Model does not support probability estimation: {model_path}"
             )
 
+        if not hasattr(self.pipeline, "steps") or len(self.pipeline.steps) < 2:
+            raise TypeError(
+                f"Loaded model does not contain a valid prediction pipeline: "
+                f"{model_path}"
+            )
+
+        self.feature_transformer = self.pipeline[:-1]
+        self.classifier = self.pipeline.steps[-1][1]
+
+        if not hasattr(self.feature_transformer, "transform"):
+            raise TypeError("Pipeline feature transformer is invalid.")
+
+        if not hasattr(self.classifier, "predict"):
+            raise TypeError("Pipeline classifier does not support prediction.")
+
+        if not hasattr(self.classifier, "predict_proba"):
+            raise TypeError(
+                "Pipeline classifier does not support probability estimation."
+            )
+
     def predict(self, review: str):
 
         if not isinstance(review, str):
@@ -56,7 +76,9 @@ class SentimentPredictor:
                 "Review cannot be empty after preprocessing."
             )
 
-        prediction = self.pipeline.predict([review])[0]
+        features = self.feature_transformer.transform([review])
+
+        prediction = self.classifier.predict(features)[0]
         prediction = str(prediction).lower()
 
         if prediction not in VALID_LABELS:
@@ -64,12 +86,12 @@ class SentimentPredictor:
                 f"Unexpected prediction label: {prediction}"
             )
 
-        probabilities = self.pipeline.predict_proba([review])[0]
+        probabilities = self.classifier.predict_proba(features)[0]
 
         class_probabilities = {
             str(label).lower(): float(probability)
             for label, probability in zip(
-                self.pipeline.classes_,
+                self.classifier.classes_,
                 probabilities,
             )
         }

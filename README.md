@@ -346,18 +346,19 @@ The main project structure is organized as follows:
   - `config.py` — Project paths and configuration.
   - `data_loader.py` — Dataset loading and validation.
   - `preprocessing.py` — Text preprocessing functions.
-  - `feature_engineering.py` — Feature extraction utilities.
   - `trainer.py` — Model training and hyperparameter tuning.
   - `evaluation.py` — Model evaluation utilities.
   - `predictor.py` — Prediction interface for saved models.
   - `utils.py` — Shared utility functions.
 - `data/`
   - `raw/` — Downloaded dataset location.
-- `models/` — Saved trained model pipelines.
+- `models/`
+  - `logistic_regression.pkl` — Trained Logistic Regression pipeline.
+  - `naive_bayes.pkl` — Trained Multinomial Naive Bayes pipeline.
+  - `linear_svm.pkl` — Trained calibrated Linear SVM pipeline.
 - `outputs/` — Evaluation reports, confusion matrices, comparison results, and training metadata.
-- `notebooks/`
-  - `experimentation.ipynb` — Notebook for experimentation.
-- `main.py` — Project entry point.
+- `screenshots/` — Screenshots of the Streamlit application.
+- `main.py` — Entry point for training all models.
 - `requirements.txt` — Python dependencies.
 - `README.md` — Project documentation.
 
@@ -373,7 +374,7 @@ The main project structure is organized as follows:
 
 ### 1. Clone the Repository
 
-`git clone https://github.com/yoshitagandhi/sentiment-analysis-engine.git`
+`git clone https://github.com/SIRHER0/sentiment-analysis-engine.git`
 
 Navigate into the project directory:
 
@@ -411,9 +412,9 @@ If it is not included in your local project copy, download the IMDB Dataset of 5
 
 From the project root directory, run:
 
-`python -m src.trainer`
+`python main.py`
 
-This command:
+This command runs `main.py` to:
 
 1. Loads and validates the dataset.
 2. Preprocesses the reviews.
@@ -430,7 +431,7 @@ Training all three models takes several minutes depending on the computer.
 
 Run:
 
-`streamlit run app/streamlit_app.py`
+`python -m streamlit run app/streamlit_app.py`
 
 Open the application in your browser:
 
@@ -442,7 +443,7 @@ Open the application in your browser:
 
 The Streamlit application contains four main sections.
 
-### 1. Single Review
+### 1. Single Review Analysis
 
 Enter a movie review and receive predictions from:
 

@@ -3,15 +3,17 @@ __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
-*.pyc
 .Python
 *.egg-info/
 dist/
 build/
-*.egg
+*.egg/
+.pytest_cache/
 
-# Environments
+# Environments and local configuration
 .env
+.env.*
+!.env.example
 .venv/
 env/
 venv/
@@ -24,6 +26,11 @@ venv/
 data/raw/imdb_dataset.csv
 data/raw/*.zip
 data/processed/
+
+# Temporary test files
+test_edge_cases.csv
+test_reviews.csv
+test_reviews_20.csv
 
 # Models are intentionally committed
 # Keep trained model pipelines in the repository.
